@@ -202,8 +202,8 @@ st.markdown(
     "**nerede, ne zaman ve ne sıklıkla** görüldü? 1991–2025, 20 veri noktası."
 )
 
-s_harita, s_plan, s_degisim, s_yer, s_yontem = st.tabs(
-    ["Harita", "Okul planlayıcı", "Değişim", "İlçe ve nokta", "Yöntem ve veri"]
+s_harita, s_plan, s_oneri, s_degisim, s_yer, s_yontem = st.tabs(
+    ["Harita", "Okul planlayıcı", "Öneriler", "Değişim", "İlçe ve nokta", "Yöntem ve veri"]
 )
 
 # ---------- 4. HARİTA ----------
@@ -337,10 +337,87 @@ with s_plan:
     ciz(fig, "plan_isi")
     st.info(
         "Bu sayfa geçmiş 35 yılın bölgesel ortalamasını gösterir; hava tahmini, sağlık uyarısı veya “güvenli saat” "
-        "listesi değildir. Günlük kararda güncel hava tahminini, bahçedeki gölgeyi ve öğrencilerin durumunu birlikte değerlendirin."
+        "listesi değildir. Günlük kararda güncel hava tahminini, bahçedeki gölgeyi ve öğrencilerin durumunu birlikte değerlendirin. "
+        "Alınabilecek önlemler için **Öneriler** sekmesine bakın."
     )
 
-# ---------- 6. DEĞİŞİM ----------
+# ---------- 6. ÖNERİLER ----------
+ONERI = {
+    "Okul yönetimi": [
+        ("Programı kaydırın", "Beden eğitimi, tören ve gezi gibi açık hava etkinliklerini sıcak haftalarda ilk ders saatlerine alın."),
+        ("Gölge oluşturun", "Bahçeye ağaç dikin, gölgelik kurun. Önce öğrencilerin en çok toplandığı yerleri gölgeleyin."),
+        ("Suya erişimi kolaylaştırın", "Bahçeye yakın, çalışan içme suyu noktaları bulundurun."),
+        ("Serin bir alan ayırın", "Çok sıcak günlerde teneffüs için kapalı veya gölgeli serin bir yer belirleyin."),
+        ("Sıcak gün planı yazın", "Etkinliği kimin erteleyeceğini, velilere nasıl haber verileceğini ve acil durumda ne yapılacağını önceden belirleyin."),
+    ],
+    "Öğretmen": [
+        ("Önce tahmine bakın", "Açık hava dersinden önce Meteoroloji Genel Müdürlüğünün güncel tahminini ve uyarılarını kontrol edin."),
+        ("Yoğunluğu azaltın", "Sıcak günlerde koşu ve maç yerine daha hafif etkinlikler seçin; gerekirse dersi erteleyin veya içeri alın."),
+        ("Mola verin", "Gölgede düzenli dinlenme ve su molası verin."),
+        ("Öğrencilere sorun", "Kendilerini nasıl hissettiklerini sorun. Kronik hastalığı olan öğrencileri daha yakından izleyin."),
+        ("Belirtileri tanıyın", "Hastalanan öğrenciyi aynı gün etkinliğe geri döndürmeyin."),
+    ],
+    "Öğrenci": [
+        ("Gölgeyi seç", "Sıcak günlerde teneffüste güneşte değil, gölgede vakit geçir."),
+        ("Susamayı bekleme", "Yanında su şişesi taşı, gün boyunca düzenli su iç."),
+        ("Şapka tak", "Geniş kenarlı şapka, açık renkli, hafif ve bol giysiler tercih et."),
+        ("Yavaşla", "Çok sıcak saatlerde koşu ve maç gibi yorucu oyunları bırak."),
+        ("Hemen söyle", "Başın döner, miden bulanır veya halsiz kalırsan bekleme, öğretmenine söyle. Arkadaşında görürsen de haber ver."),
+    ],
+    "Veli": [
+        ("Çantaya su koyun", "Çocuğunuzun yanında her gün dolu bir su şişesi olsun."),
+        ("Uygun giydirin", "Hafif, bol, açık renkli giysi ve şapka seçin."),
+        ("Okulu bilgilendirin", "Çocuğunuzun kronik hastalığı veya kullandığı ilaç varsa okula bildirin, sıcak günler için hekiminize danışın."),
+        ("Araçta bırakmayın", "Çocuğu park hâlindeki araçta kısa süre için bile bırakmayın."),
+    ],
+}
+
+with s_oneri:
+    st.header("Veriler ne söylüyor, ne yapılabilir?")
+    o1, o2, o3 = st.columns(3)
+    with o1.container(border=True):
+        st.markdown(
+            f"**Hangi saatte daha seyrek? Sabah**\n\nHaziranın ilk yarısında güçlü sıcak stresi saat 13.00'te **%{tr(AY_SAAT[(6, 13)][1])}**, "
+            f"09.00'da **%{tr(AY_SAAT[(6, 9)][1])}** sıklıkla görüldü.\n\n**Öneri:** Yorucu etkinlikleri ilk derslere alın."
+        )
+    with o2.container(border=True):
+        st.markdown(
+            f"**Hangi dönemde daha sık? Haziran başı, eylül sonu**\n\nOran 1–15 Haziran'da **%{tr(AYLIK[6][1])}**, 15–30 Eylül'de **%{tr(AYLIK[9][1])}**; "
+            f"mayısta **%{tr(AYLIK[5][1])}**, ekimde **%{tr(AYLIK[10][1])}**.\n\n**Öneri:** Gezi ve spor günlerini mümkünse mayıs veya ekime planlayın."
+        )
+    with o3.container(border=True):
+        en = veri[veri["year"] > 2010].groupby("district")["P32_percent"].mean()
+        st.markdown(
+            f"**Nerede daha sık? Güneydeki hücreler**\n\n2011–2025'te Tire hücrelerinde oran **%{tr(en['Tire'])}**, "
+            f"Çeşme hücresinde **%{tr(en['Çeşme'])}**.\n\n**Öneri:** Gölgelendirme desteğinde daha sıcak bölgelerdeki okullara öncelik verilebilir."
+        )
+
+    st.header("Kimin için öneri arıyorsunuz?")
+    kim = st.radio("Kimin için?", list(ONERI), horizontal=True, label_visibility="collapsed")
+    for i, (b, m) in enumerate(ONERI[kim], 1):
+        st.markdown(f"**{i}. {b}.** {m}")
+
+    st.header("Sıcaktan hastalanan birini görürseniz")
+    a1, a2 = st.columns(2)
+    a1.warning(
+        "**Serin yere alın, dinlendirin, su verin**\n\n"
+        "Halsizlik, baş ağrısı, şiddetli susuzluk veya kas krampı varsa etkinliği bırakın ve bir yetişkine haber verin. "
+        "Belirtiler geçmezse sağlık kuruluşuna başvurun. Kramp bir saatten uzun sürerse tıbbi yardım alın."
+    )
+    a2.error(
+        "**Hemen 112'yi arayın**\n\n"
+        "Bayılma, bilinç bulanıklığı, nöbet, çok yüksek ateş, terlemenin durması, baş dönmesi veya bulantı sıcak çarpmasının belirtisi olabilir. "
+        "Ambulansı beklerken kişiyi gölgeye alın, fazla giysilerini gevşetin, ıslak bezle serinletin. "
+        "Bilinci bulanık veya kapalıysa ağızdan su **vermeyin**; bilinci kapalıysa yan yatırın."
+    )
+    st.caption(
+        "Yukarıdaki oranlar bu atlasın verileridir. Davranış ve sağlık önerileri şu rehberlerden derlenmiştir: "
+        "[Dünya Sağlık Örgütü, Heatwaves: How to stay cool](https://www.who.int/news-room/q-a-detail/heatwaves-how-to-stay-cool) ve "
+        "[Kaliforniya Halk Sağlığı Dairesi, okullar için aşırı sıcak rehberi](https://www.cdph.ca.gov/Programs/OHE/Pages/Climate-Health-Equity/Extreme-Heat/Health-Guidance-for-Schools-on-Sports-and-Strenuous-Activities.aspx). "
+        "Önerilerin etkisi bu projede ölçülmemiştir. Bu sayfa hekim görüşünün yerine geçmez."
+    )
+
+# ---------- 7. DEĞİŞİM ----------
 with s_degisim:
     m1, m2, m3, m4 = st.columns(4)
     m1.metric("1991–2010", f"%{tr(ilk, 2)}")
@@ -391,7 +468,7 @@ with s_degisim:
     fig.update_layout(hovermode="x unified")
     ciz(bicim(fig, 420), "esik_yillik")
 
-# ---------- 7. İLÇE VE NOKTA ----------
+# ---------- 8. İLÇE VE NOKTA ----------
 with s_yer:
     st.markdown("İki veri noktasını seçip yıllara göre karşılaştırın.")
     adlar = sorted(veri["nokta"].unique())
@@ -431,7 +508,7 @@ with s_yer:
     ciz(fig, "nokta_sira")
     st.caption("Noktalar yaklaşık 25 km'lik veri hücreleridir. İlçe ortalaması veya okul bazlı ölçüm değildir.")
 
-# ---------- 8. YÖNTEM VE VERİ ----------
+# ---------- 9. YÖNTEM VE VERİ ----------
 with s_yontem:
     st.header("Nasıl hesaplandı?")
     st.markdown(
