@@ -19,9 +19,9 @@ MAVI, TURUNCU, GRI = "#2a78d6", "#eb6834", "#9a9a96"
 SICAKLIK = [[0, "#fff3e0"], [0.25, "#fdc98a"], [0.5, "#f58b4c"], [0.75, "#d2452b"], [1, "#7f1618"]]
 ESIK_RENK = {"UTCI > 26 °C": "#f0a03c", "UTCI > 32 °C": "#d2452b", "UTCI > 38 °C": "#7f1618"}
 ESIK_AD = {
-    "UTCI > 26 °C": "orta ve üstü sıcak stresi",
-    "UTCI > 32 °C": "güçlü ve üstü sıcak stresi",
-    "UTCI > 38 °C": "çok güçlü ve üstü sıcak stresi",
+    "UTCI > 26 °C": "orta veya daha yüksek sıcak stresi",
+    "UTCI > 32 °C": "güçlü veya daha yüksek sıcak stresi",
+    "UTCI > 38 °C": "çok güçlü veya daha yüksek sıcak stresi",
 }
 ESIKLER = list(ESIK_AD)
 DILIM = {5: "Mayıs", 6: "1–15 Haziran", 9: "15–30 Eylül", 10: "Ekim"}
@@ -199,11 +199,11 @@ st.markdown(
 st.title("İzmir Isı Stresi Dijital Atlası")
 st.markdown(
     "Okulların açık olduğu sıcak haftalarda, ders saatlerinde açık havada güçlü sıcak stresi "
-    "**nerede, ne zaman ve ne sıklıkla** görüldü? 1991–2025, 20 veri noktası."
+    "**nerede, ne zaman ve ne sıklıkla** görüldü? Atlas, 1991–2025 dönemini 20 veri noktasıyla inceler."
 )
 
-s_harita, s_plan, s_oneri, s_degisim, s_yer, s_yontem = st.tabs(
-    ["Harita", "Okul planlayıcı", "Öneriler", "Değişim", "İlçe ve nokta", "Yöntem ve veri"]
+s_harita, s_plan, s_degisim, s_yer, s_yontem, s_oneri = st.tabs(
+    ["Harita", "Okul planlayıcı", "Değişim", "İlçe ve nokta", "Yöntem ve veri", "Öneriler"]
 )
 
 # ---------- 4. HARİTA ----------
@@ -227,7 +227,7 @@ with s_harita:
         elif secim == "2011–2025":
             harita, ust, birim, baslik = o2, 25, "%", "2011–2025 ortalaması"
         else:
-            harita, ust, birim, baslik = o2 - o1, 5, " puan", "2011–2025 eksi 1991–2010"
+            harita, ust, birim, baslik = o2 - o1, 5, " puan", "1991–2010'dan 2011–2025'e değişim"
         harita = harita.rename("deger").reset_index()
     fark = birim == " puan"
 
@@ -282,25 +282,25 @@ with s_harita:
 # ---------- 5. OKUL PLANLAYICI ----------
 with s_plan:
     st.markdown(
-        "Açık hava etkinliği için bir dönem ve saat seçin; geçmişte o saatte ne sıklıkla güçlü sıcak stresi "
-        "görüldüğünü ve başka bir saatle farkını görün."
+        "**Etkinliğin saatini değiştirmek neyi değiştirir?** Bir takvim dilimi ve iki saat seçin; güçlü sıcak stresinin "
+        "geçmişte bu saatlerde ne sıklıkla görüldüğünü karşılaştırın."
     )
     k1, k2, k3 = st.columns(3)
-    ay = k1.selectbox("Dönem", list(DILIM), index=1, format_func=DILIM.get)
+    ay = k1.selectbox("Takvim dilimi", list(DILIM), index=1, format_func=DILIM.get)
     saat = k2.selectbox("Düşünülen saat", SAATLER, index=4, format_func=saat_yaz)
     diger = k3.selectbox("Karşılaştırılacak saat", SAATLER, index=0, format_func=saat_yaz)
     p1, p2 = AY_SAAT[(ay, saat)][1], AY_SAAT[(ay, diger)][1]
 
-    siklik = f"Bu, ortalama olarak yaklaşık her {round(100 / p1)} okul gününden biri demektir." if p1 >= 1 else "Bu saatte güçlü sıcak stresi çok seyrek görülmüştür."
+    siklik = f"Bu oran, yaklaşık olarak her {round(100 / p1)} okul gününden birine karşılık gelir." if p1 >= 1 else "Bu saatte güçlü sıcak stresi çok seyrek görülmüştür."
     if saat == diger:
         kiyas = "Karşılaştırmak için farklı bir saat seçin."
     else:
         yon = "daha düşük" if p2 < p1 else "daha yüksek"
-        kiyas = f"Saat {saat_yaz(diger)} için aynı oran <b>%{tr(p2)}</b>: {tr(abs(p1 - p2))} yüzde puan {yon}."
+        kiyas = f"Saat {saat_yaz(diger)} için aynı oran <b>%{tr(p2)}</b>, yani {tr(abs(p1 - p2))} yüzde puan {yon}."
     st.markdown(
         f"""<div class="sonuc"><div class="buyuk">%{tr(p1)}</div>
-        <div class="metin"><b>{DILIM[ay]}</b> döneminde saat <b>{saat_yaz(saat)}</b> kayıtlarının bu kadarında
-        güçlü sıcak stresi görüldü. {siklik}<br>{kiyas}</div></div>""",
+        <div class="metin"><b>{DILIM[ay]}, saat {saat_yaz(saat)}:</b> güçlü sıcak stresi görülen
+        kayıtların oranı. {siklik}<br>{kiyas}</div></div>""",
         unsafe_allow_html=True,
     )
 
@@ -320,7 +320,7 @@ with s_plan:
     ciz(fig, "plan_saat")
     st.caption("Turuncu: düşünülen saat. Mavi: karşılaştırılan saat.")
 
-    st.subheader("Bütün dönem ve saatler bir arada")
+    st.subheader("Bütün takvim dilimleri ve saatler")
     esik = st.radio("Eşik", ESIKLER, index=1, horizontal=True, format_func=lambda e: f"{e} ({ESIK_AD[e]})")
     e = ESIKLER.index(esik)
     tablo = [[AY_SAAT[(a, s)][e] for s in SAATLER] for a in DILIM]
@@ -342,79 +342,140 @@ with s_plan:
     )
 
 # ---------- 6. ÖNERİLER ----------
-ONERI = {
-    "Okul yönetimi": [
-        ("Programı kaydırın", "Beden eğitimi, tören ve gezi gibi açık hava etkinliklerini sıcak haftalarda ilk ders saatlerine alın."),
-        ("Gölge oluşturun", "Bahçeye ağaç dikin, gölgelik kurun. Önce öğrencilerin en çok toplandığı yerleri gölgeleyin."),
-        ("Suya erişimi kolaylaştırın", "Bahçeye yakın, çalışan içme suyu noktaları bulundurun."),
-        ("Serin bir alan ayırın", "Çok sıcak günlerde teneffüs için kapalı veya gölgeli serin bir yer belirleyin."),
-        ("Sıcak gün planı yazın", "Etkinliği kimin erteleyeceğini, velilere nasıl haber verileceğini ve acil durumda ne yapılacağını önceden belirleyin."),
+COZUM = {
+    "Hemen başlayın: ek bütçe gerektirmez": [
+        {
+            "ad": "Etkinlik saatini öne alın",
+            "ne": "1–15 Haziran ve 15–30 Eylül arasında tören, gezi ve spor etkinliklerini ilk iki ders saatine yerleştirin. "
+                  "Beden eğitimi derslerinde önceliği bu saatlere verin.",
+            "kim": "Okul yönetimi, beden eğitimi öğretmenleri",
+            "olcut": "Bu haftalarda saat 11.00'den sonra yapılan açık hava etkinliği sayısı",
+        },
+        {
+            "ad": "Sıcak Gün Protokolü hazırlayın",
+            "ne": "Her sabah Meteoroloji Genel Müdürlüğünün tahmin ve uyarılarını kontrol edin. Günün kararını üç seçenekten "
+                  "biriyle duyurun: olağan program, hafifletilmiş etkinlik veya iç mekân.",
+            "kim": "Müdür yardımcısı, nöbetçi öğretmen",
+            "olcut": "Kararın ilk dersten önce duyurulduğu gün sayısı",
+        },
     ],
+    "Bu dönem tamamlayın: küçük bütçe yeterlidir": [
+        {
+            "ad": "Su ve gölge molasını kurala bağlayın",
+            "ne": "Sıcak günlerde her açık hava dersine gölgede su ve dinlenme molası ekleyin. "
+                  "Bahçeye yakın içme suyu noktalarını çalışır durumda tutun.",
+            "kim": "Ders öğretmenleri, okul yönetimi",
+            "olcut": "Çalışan su noktası sayısı ve mola verilen ders sayısı",
+        },
+        {
+            "ad": "Bahçenin gölge haritasını çıkarın",
+            "ne": "Öğrenciler saat 10.00, 12.00 ve 14.00'te gölgeli alanları okul krokisine işlesin. "
+                  "Kalabalık ama gölgesiz alanlar, yatırımın ilk adresi olsun.",
+            "kim": "Coğrafya öğretmeni, öğrenci kulüpleri",
+            "olcut": "Saat 12.00'de gölgede kalan bahçe alanının oranı",
+        },
+    ],
+    "Kalıcı çözüm üretin: yatırım gerektirir": [
+        {
+            "ad": "Bahçeyi yeniden tasarlayın",
+            "ne": "Gölge haritasında öne çıkan alanlara ağaç dikin ve gölgelik kurun. Sert zeminin bir bölümünü yeşil yüzeye dönüştürün. "
+                  "Ağaçlar büyüyene kadar gölgelikle geçiş sağlayın.",
+            "kim": "Okul yönetimi, okul aile birliği, belediye",
+            "olcut": "Yıllık gölgeli alan artışı ve yaşayan ağaç sayısı",
+        },
+        {
+            "ad": "Serin teneffüs alanı oluşturun",
+            "ne": "Spor salonu, kütüphane veya kapalı avlu gibi bir alanı havalandırma ve su erişimiyle donatın. "
+                  "Protokol “iç mekân” kararı verdiğinde bu alanı açın.",
+            "kim": "Okul yönetimi, ilçe millî eğitim müdürlüğü",
+            "olcut": "Alanın aynı anda alabildiği öğrenci sayısı",
+        },
+    ],
+}
+
+GOREV = {
     "Öğretmen": [
-        ("Önce tahmine bakın", "Açık hava dersinden önce Meteoroloji Genel Müdürlüğünün güncel tahminini ve uyarılarını kontrol edin."),
-        ("Yoğunluğu azaltın", "Sıcak günlerde koşu ve maç yerine daha hafif etkinlikler seçin; gerekirse dersi erteleyin veya içeri alın."),
-        ("Mola verin", "Gölgede düzenli dinlenme ve su molası verin."),
-        ("Öğrencilere sorun", "Kendilerini nasıl hissettiklerini sorun. Kronik hastalığı olan öğrencileri daha yakından izleyin."),
-        ("Belirtileri tanıyın", "Hastalanan öğrenciyi aynı gün etkinliğe geri döndürmeyin."),
+        ("Tahmini kontrol edin.", "Açık hava dersinden önce güncel hava tahminine ve uyarılara bakın."),
+        ("Yoğunluğu ayarlayın.", "Sıcak günlerde koşu ve maç yerine daha hafif etkinlikler seçin; gerekirse dersi içeri alın."),
+        ("Öğrencilere sorun.", "Kendilerini nasıl hissettiklerini düzenli olarak sorun. Kronik hastalığı olan öğrencileri yakından izleyin."),
+        ("Dönüşte acele etmeyin.", "Sıcaktan rahatsızlanan öğrenciyi aynı gün etkinliğe döndürmeyin."),
     ],
     "Öğrenci": [
-        ("Gölgeyi seç", "Sıcak günlerde teneffüste güneşte değil, gölgede vakit geçir."),
-        ("Susamayı bekleme", "Yanında su şişesi taşı, gün boyunca düzenli su iç."),
-        ("Şapka tak", "Geniş kenarlı şapka, açık renkli, hafif ve bol giysiler tercih et."),
-        ("Yavaşla", "Çok sıcak saatlerde koşu ve maç gibi yorucu oyunları bırak."),
-        ("Hemen söyle", "Başın döner, miden bulanır veya halsiz kalırsan bekleme, öğretmenine söyle. Arkadaşında görürsen de haber ver."),
+        ("Gölgeyi seç.", "Sıcak günlerde teneffüsü güneşte değil, gölgede geçir."),
+        ("Susamayı bekleme.", "Yanında su şişesi taşı ve gün boyunca düzenli olarak su iç."),
+        ("Kendini koru.", "Geniş kenarlı bir şapka tak; açık renkli, hafif ve bol giysiler giy."),
+        ("Hemen söyle.", "Başın dönerse, miden bulanırsa veya kendini hâlsiz hissedersen öğretmenine haber ver. Arkadaşın için de aynısını yap."),
     ],
     "Veli": [
-        ("Çantaya su koyun", "Çocuğunuzun yanında her gün dolu bir su şişesi olsun."),
-        ("Uygun giydirin", "Hafif, bol, açık renkli giysi ve şapka seçin."),
-        ("Okulu bilgilendirin", "Çocuğunuzun kronik hastalığı veya kullandığı ilaç varsa okula bildirin, sıcak günler için hekiminize danışın."),
-        ("Araçta bırakmayın", "Çocuğu park hâlindeki araçta kısa süre için bile bırakmayın."),
+        ("Suyu eksik etmeyin.", "Çocuğunuzu okula her gün dolu bir su şişesiyle gönderin."),
+        ("Uygun giydirin.", "Hafif, bol ve açık renkli giysiler ile şapka tercih edin."),
+        ("Okulu bilgilendirin.", "Çocuğunuzun kronik hastalığını ve kullandığı ilaçları okula bildirin; sıcak günler için hekiminize danışın."),
+        ("Araçta bırakmayın.", "Çocuğunuzu park hâlindeki araçta kısa bir süre için bile yalnız bırakmayın."),
     ],
 }
 
 with s_oneri:
-    st.header("Veriler ne söylüyor, ne yapılabilir?")
-    o1, o2, o3 = st.columns(3)
+    h13, h09 = AY_SAAT[(6, 13)][1], AY_SAAT[(6, 9)][1]
+    st.markdown(
+        f"""<div class="sonuc"><div class="buyuk">Dört saat, on kat fark.</div>
+        <div class="metin">Haziranın ilk yarısında güçlü sıcak stresi, saat 13.00 kayıtlarında <b>%{tr(h13)}</b>, saat 09.00 kayıtlarında
+        ise <b>%{tr(h09)}</b> oranında görüldü. Bazen en etkili önlem, yalnızca etkinliğin saatini değiştirmektir.</div></div>""",
+        unsafe_allow_html=True,
+    )
+    o1, o2 = st.columns(2)
     with o1.container(border=True):
         st.markdown(
-            f"**Hangi saatte daha seyrek? Sabah**\n\nHaziranın ilk yarısında güçlü sıcak stresi saat 13.00'te **%{tr(AY_SAAT[(6, 13)][1])}**, "
-            f"09.00'da **%{tr(AY_SAAT[(6, 9)][1])}** sıklıkla görüldü.\n\n**Öneri:** Yorucu etkinlikleri ilk derslere alın."
+            f"**Takvimin iki kritik penceresi**\n\nGüçlü sıcak stresinin oranı 1–15 Haziran'da **%{tr(AYLIK[6][1])}**, 15–30 Eylül'de "
+            f"**%{tr(AYLIK[9][1])}** oldu. Aynı oran mayısta **%{tr(AYLIK[5][1])}**, ekimde **%{tr(AYLIK[10][1])}** düzeyinde kaldı. "
+            "Gezi ve spor şenliği için önce mayıs ve ekimi değerlendirin."
         )
     with o2.container(border=True):
         st.markdown(
-            f"**Hangi dönemde daha sık? Haziran başı, eylül sonu**\n\nOran 1–15 Haziran'da **%{tr(AYLIK[6][1])}**, 15–30 Eylül'de **%{tr(AYLIK[9][1])}**; "
-            f"mayısta **%{tr(AYLIK[5][1])}**, ekimde **%{tr(AYLIK[10][1])}**.\n\n**Öneri:** Gezi ve spor günlerini mümkünse mayıs veya ekime planlayın."
-        )
-    with o3.container(border=True):
-        en = veri[veri["year"] > 2010].groupby("district")["P32_percent"].mean()
-        st.markdown(
-            f"**Nerede daha sık? Güneydeki hücreler**\n\n2011–2025'te Tire hücrelerinde oran **%{tr(en['Tire'])}**, "
-            f"Çeşme hücresinde **%{tr(en['Çeşme'])}**.\n\n**Öneri:** Gölgelendirme desteğinde daha sıcak bölgelerdeki okullara öncelik verilebilir."
+            "**Gölge süs değil, altyapıdır**\n\nAkdeniz ikliminde bir okul bahçesi için yapılan bilgisayar benzetiminde ağaç ve yeşil yüzeyler, "
+            "bahçenin **%69,9**'unda ısı stresini iki-üç sınıf hafifletti (Antoniadis vd., 2018)."
         )
 
-    st.header("Kimin için öneri arıyorsunuz?")
-    kim = st.radio("Kimin için?", list(ONERI), horizontal=True, label_visibility="collapsed")
-    for i, (b, m) in enumerate(ONERI[kim], 1):
-        st.markdown(f"**{i}. {b}.** {m}")
+    st.header("Okullar için altı uygulanabilir çözüm")
+    sira = 0
+    for asama, cozumler in COZUM.items():
+        st.subheader(asama)
+        for sutun, c in zip(st.columns(2), cozumler):
+            sira += 1
+            with sutun.container(border=True):
+                st.markdown(
+                    f"**{sira}. {c['ad']}**\n\n{c['ne']}\n\n**Sorumlu:** {c['kim']}  \n**Başarı ölçütü:** {c['olcut']}"
+                )
 
-    st.header("Sıcaktan hastalanan birini görürseniz")
+    st.header("Herkesin bir görevi var")
+    kim = st.radio("Kimin için?", list(GOREV), horizontal=True, label_visibility="collapsed")
+    for b, m in GOREV[kim]:
+        st.markdown(f"- **{b}** {m}")
+
+    st.header("Belirtiyi tanıyın, zaman kaybetmeyin")
     a1, a2 = st.columns(2)
     a1.warning(
-        "**Serin yere alın, dinlendirin, su verin**\n\n"
-        "Halsizlik, baş ağrısı, şiddetli susuzluk veya kas krampı varsa etkinliği bırakın ve bir yetişkine haber verin. "
+        "**Etkinliği durdurun, serin yere alın**\n\n"
+        "Hâlsizlik, baş ağrısı, şiddetli susuzluk veya kas krampı varsa öğrenciyi gölgede dinlendirin ve su verin. "
         "Belirtiler geçmezse sağlık kuruluşuna başvurun. Kramp bir saatten uzun sürerse tıbbi yardım alın."
     )
     a2.error(
         "**Hemen 112'yi arayın**\n\n"
-        "Bayılma, bilinç bulanıklığı, nöbet, çok yüksek ateş, terlemenin durması, baş dönmesi veya bulantı sıcak çarpmasının belirtisi olabilir. "
-        "Ambulansı beklerken kişiyi gölgeye alın, fazla giysilerini gevşetin, ıslak bezle serinletin. "
-        "Bilinci bulanık veya kapalıysa ağızdan su **vermeyin**; bilinci kapalıysa yan yatırın."
+        "Bayılma, bilinç bulanıklığı, nöbet, çok yüksek ateş, terlemenin durması, baş dönmesi veya bulantı, sıcak çarpmasının belirtisi olabilir. "
+        "Ambulansı beklerken kişiyi gölgeye alın, fazla giysilerini gevşetin ve ıslak bezle serinletin. "
+        "Bilinci bulanık veya kapalıysa ağızdan su **vermeyin**. Bilinci kapalıysa kişiyi yan yatırın."
+    )
+    st.markdown(
+        """<div class="sonuc"><div class="metin"><b>Havanın sıcaklığını değiştiremeyiz; etkinliğin saatini, bahçenin gölgesini
+        ve okulun hazırlığını değiştirebiliriz.</b></div></div>""",
+        unsafe_allow_html=True,
     )
     st.caption(
-        "Yukarıdaki oranlar bu atlasın verileridir. Davranış ve sağlık önerileri şu rehberlerden derlenmiştir: "
-        "[Dünya Sağlık Örgütü, Heatwaves: How to stay cool](https://www.who.int/news-room/q-a-detail/heatwaves-how-to-stay-cool) ve "
-        "[Kaliforniya Halk Sağlığı Dairesi, okullar için aşırı sıcak rehberi](https://www.cdph.ca.gov/Programs/OHE/Pages/Climate-Health-Equity/Extreme-Heat/Health-Guidance-for-Schools-on-Sports-and-Strenuous-Activities.aspx). "
-        "Önerilerin etkisi bu projede ölçülmemiştir. Bu sayfa hekim görüşünün yerine geçmez."
+        "Oranlar bu atlasın 1991–2025 verilerine dayanır. Sağlık ve davranış önerileri "
+        "[Dünya Sağlık Örgütünün](https://www.who.int/news-room/q-a-detail/heatwaves-how-to-stay-cool) ve "
+        "[Kaliforniya Halk Sağlığı Dairesinin](https://www.cdph.ca.gov/Programs/OHE/Pages/Climate-Health-Equity/Extreme-Heat/Health-Guidance-for-Schools-on-Sports-and-Strenuous-Activities.aspx) "
+        "rehberlerinden, bahçe benzetimi [Antoniadis vd. (2018)](https://doi.org/10.1007/s00484-018-1612-5) çalışmasından alınmıştır. "
+        "Sorumlular ve başarı ölçütleri proje ekibinin önerisidir. Önerilerin etkisi bu projede ölçülmemiştir. "
+        "Bu sayfa hekim görüşünün yerine geçmez."
     )
 
 # ---------- 7. DEĞİŞİM ----------
@@ -425,7 +486,8 @@ with s_degisim:
     m3.metric("Fark", f"+{tr(son - ilk, 2)} puan")
     m4.metric("10 yıllık eğim", f"+{tr(sen, 2)} puan")
     st.markdown(
-        f"Güçlü sıcak stresi yakın dönemde daha sık görüldü. Ancak yıldan yıla oynama büyüktür ve 35 yıllık eğilim "
+        f"**Güçlü sıcak stresi, okul saatlerinde yaklaşık %{round((son / ilk - 1) * 100)} daha sık görülüyor.** Bu karşılaştırma 2011–2025 "
+        f"ile 1991–2010 arasındadır. Yıllar arasındaki değişkenlik büyüktür; 35 yıllık eğilim, "
         f"%5 düzeyinde istatistiksel olarak **{'anlamlıdır' if p_degeri < 0.05 else 'anlamlı değildir'}** "
         f"(Mann–Kendall p = {tr(p_degeri, 3)})."
     )
@@ -445,7 +507,7 @@ with s_degisim:
                     name="35 yıllık Sen doğrusu", line=dict(color=GRI, width=2, dash="dash"), hoverinfo="skip")
     ciz(bicim(fig, 420), "yillik")
 
-    st.subheader("Artış hangi dönemlerde daha büyük?")
+    st.subheader("Artış hangi takvim diliminde daha büyük?")
     fig = go.Figure()
     for i, (ad, r) in enumerate((("1991–2010", MAVI), ("2011–2025", TURUNCU))):
         y = [DILIM_DONEM[a][i] for a in DILIM]
@@ -470,7 +532,7 @@ with s_degisim:
 
 # ---------- 8. İLÇE VE NOKTA ----------
 with s_yer:
-    st.markdown("İki veri noktasını seçip yıllara göre karşılaştırın.")
+    st.markdown("**Aynı il, çok farklı koşullar.** İki veri noktası seçin ve değerlerini yıllara göre karşılaştırın.")
     adlar = sorted(veri["nokta"].unique())
     bul = lambda ilce: next(i for i, a in enumerate(adlar) if a.startswith(ilce))
     k1, k2 = st.columns(2)
