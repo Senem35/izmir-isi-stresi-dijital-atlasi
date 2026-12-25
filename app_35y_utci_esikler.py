@@ -6,6 +6,7 @@
 import math
 from decimal import ROUND_HALF_UP, Decimal
 from itertools import combinations
+from pathlib import Path
 from statistics import median
 
 import pandas as pd
@@ -202,8 +203,8 @@ st.markdown(
     "**nerede, ne zaman ve ne sıklıkla** görüldü? Atlas, 1991–2025 dönemini 20 veri noktasıyla inceler."
 )
 
-s_harita, s_plan, s_degisim, s_yer, s_yontem, s_oneri = st.tabs(
-    ["Harita", "Okul planlayıcı", "Değişim", "İlçe ve nokta", "Yöntem ve veri", "Öneriler"]
+s_harita, s_plan, s_degisim, s_yer, s_yontem, s_video, s_oneri = st.tabs(
+    ["Harita", "Okul planlayıcı", "Değişim", "İlçe ve nokta", "Yöntem ve veri", "Video", "Öneriler"]
 )
 
 # ---------- 4. HARİTA ----------
@@ -617,3 +618,17 @@ with s_yontem:
         "Di Napoli vd. (2021), *Geoscience Data Journal*: [doi.org/10.1002/gdj3.102](https://doi.org/10.1002/gdj3.102)  \n"
         "Harita altlığı: © OpenStreetMap katkıcıları"
     )
+
+# ---------- 10. VİDEO ----------
+with s_video:
+    st.header("Projeyi 2 dakikada izleyin")
+    st.markdown("Projenin amacı, verileri, başlıca bulguları ve okullara önerileri bu kısa videoda özetleniyor.")
+    video = Path(__file__).parent / "proje_videosu.mp4"
+    if video.exists():
+        st.video(str(video))
+        st.caption(
+            "Videodaki okul, kıyı ve öğrenci görüntüleri yapay zekâ (Google Flow) ile üretilmiştir ve temsilîdir. Kurgu, grafikler ve "
+            "müzik Anthropic Claude desteğiyle hazırlanmıştır. Sayılar bu atlasın verilerine ve proje raporuna dayanır."
+        )
+    else:
+        st.info("Video henüz yüklenmedi. proje_videosu.mp4 dosyası, uygulama dosyasıyla aynı klasörde olmalıdır.")
